@@ -1,0 +1,8 @@
+{
+  "name": "SHARETIME",
+  "description": "Community skill-sharing and time-banking Android app where 1 credit equals 1 minute.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

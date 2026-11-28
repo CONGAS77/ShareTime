@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SHARETIME</string>
+    <string name="tagline">Your Time. Your Value.</string>
+    <string name="credit_rule">1 credit = 1 minute</string>
+    <string name="age_restriction_error">You must be at least 18 years old to join SHARETIME.</string>
+    <string name="insufficient_credits_error">Insufficient available credits for this exchange.</string>
+    <string name="location_privacy_note">Locations are rounded to ~1 km for privacy. Exact addresses are never shared.</string>
+</resources>

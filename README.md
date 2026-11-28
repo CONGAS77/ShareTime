@@ -1,165 +1,29 @@
-# SHARETIME
+# SHARETIME (Android)
 
 > *Your Time. Your Value.*
 
-Application mobile de partage de compétences et d'échanges de services basée sur une économie de temps : **1 crédit = 1 minute**.
+Native Android application (Kotlin + Jetpack Compose + Material 3 + Room) for community skill-sharing and time-banking where **1 credit = 1 minute**.
 
----
+## Features Implemented
 
-## Démarrage rapide
+- **Authentication & 18+ Verification**: Email sign-in, 18+ age-verified registration with 60 welcome credits, and instant Demo Member access (`Maya Lin`).
+- **Profile Onboarding & Skills**: Set up display name, city, bio, offered skills, and wanted skills.
+- **Home & Smart Matching**: Time wallet summary card, quick category browsing across 11 categories, explainable Smart Matching scores, and community listings feed.
+- **Explore & Filters**: Full-text search, Offer/Request toggle, category and modality (`In Person`, `Remote`, `Hybrid`) filters, and saved favorites.
+- **Publish Exchanges**: Create offers or requests with duration (`15m–120m` = credits), optional Photo Picker image, and privacy-rounded (~1 km) approximate location.
+- **Booking State Machine & Atomic Ledger**: Full exchange lifecycle (`Pending` -> `Accepted` -> `Confirmed` -> `In Progress` -> `Awaiting Confirmation` -> `Completed`, plus `Counter-Proposed`, `Cancelled`, `Disputed`) backed by atomic Room transactions, idempotency keys, credit reservations, double-entry `LedgerEntry` records, and refunds.
+- **Messaging & Reviews**: In-app conversations between participants, post-exchange multi-criteria reviews (`rating`, `punctuality`, `quality`), notifications, reporting, blocking, and GDPR soft-delete.
 
-### Prérequis
+## Architecture
 
-- Node.js ≥ 18
-- Expo CLI : `npm install -g expo-cli`
-- Un projet Supabase configuré
+- **UI**: Jetpack Compose, Material Design 3, Navigation Compose (`@Serializable` routes), adaptive `NavigationBar` / `NavigationRail`.
+- **State**: `ShareTimeViewModel` + `StateFlow` + `collectAsStateWithLifecycle`.
+- **Persistence**: Room Database (`ShareTimeDatabase`, `ShareTimeDao`) + DataStore Preferences (`SessionPreferences`).
+- **Domain**: `DomainRules.kt` (`BookingStateMachine`, `DomainValidators`, `SmartMatchingEngine`).
 
-### Installation
-
-```bash
-cd sharetime
-npm install
-cp .env.example .env
-# Remplissez vos valeurs Supabase dans .env
-npx expo start
-```
-
-### Variables d'environnement
-
-```env
-EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
----
-
-## Configuration Supabase
-
-### 1. Créer le projet Supabase
-
-1. Allez sur [supabase.com](https://supabase.com)
-2. Créez un nouveau projet
-3. Récupérez l'URL et la clé `anon` depuis Settings → API
-
-### 2. Appliquer les migrations
+## Build & Test
 
 ```bash
-# Via l'interface SQL de Supabase ou la CLI
-supabase db push
-
-# Ou manuellement dans l'ordre :
-# supabase/migrations/001_initial_schema.sql
-# supabase/migrations/002_triggers_functions.sql
-# supabase/migrations/003_rls_policies.sql
-# supabase/migrations/004_seed_dev.sql  ← dev seulement
+gradle :app:assembleDebug
+gradle :app:testDebugUnitTest
 ```
-
-### 3. Déployer les Edge Functions
-
-```bash
-supabase functions deploy booking-transition
-```
-
----
-
-## Structure du projet
-
-```
-sharetime/
-├── app/                      # Expo Router — écrans
-│   ├── _layout.tsx           # Root layout + providers
-│   ├── index.tsx             # Guard auth
-│   ├── onboarding.tsx        # Création de profil
-│   ├── (auth)/               # Connexion, inscription
-│   ├── (tabs)/               # Navigation principale
-│   │   ├── index.tsx         # Accueil
-│   │   ├── explore.tsx       # Recherche
-│   │   ├── publish.tsx       # Publier une annonce
-│   │   ├── exchanges.tsx     # Mes échanges
-│   │   └── profile.tsx       # Mon profil
-│   ├── listing/[id].tsx      # Détail annonce
-│   ├── booking/              # Réservations
-│   └── conversation/[id].tsx # Messagerie
-│
-├── src/
-│   ├── components/           # Composants réutilisables
-│   │   ├── ui/               # Design system (Button, Input, Card…)
-│   │   ├── listings/         # ListingCard
-│   │   ├── profile/          # ProfileCard
-│   │   ├── wallet/           # WalletCard
-│   │   └── messaging/        # ChatComponents
-│   ├── constants/            # Thème, catégories
-│   ├── lib/                  # Client Supabase
-│   ├── services/             # API services
-│   ├── stores/               # Zustand stores
-│   ├── types/                # Types TypeScript
-│   ├── utils/                # Utilitaires + validators
-│   └── __tests__/            # Tests critiques
-│
-└── supabase/
-    ├── migrations/           # SQL versionnés
-    └── functions/            # Edge Functions
-```
-
----
-
-## Tests
-
-```bash
-npm test
-```
-
-Les tests couvrent :
-- Vérification d'âge (≥ 18 ans)
-- Transitions de statut de réservation
-- Formatage des crédits
-- Sécurité du portefeuille
-
----
-
-## Fonctionnalités MVP
-
-| Fonctionnalité | Statut |
-|---|---|
-| Inscription / Connexion | ✅ |
-| Restriction 18+ côté client | ✅ |
-| Onboarding profil & compétences | ✅ |
-| Publication d'annonces (offre/demande) | ✅ |
-| Recherche et filtres | ✅ |
-| Détail d'annonce | ✅ |
-| Demande de réservation | ✅ |
-| Transitions de réservation (serveur) | ✅ |
-| Portefeuille avec ledger | ✅ |
-| Réservation atomique de crédits | ✅ |
-| Transfert de crédits à la completion | ✅ |
-| Remboursement sur annulation | ✅ |
-| Messagerie temps réel | ✅ |
-| Avis post-échange | ✅ (schema) |
-| Notifications | ✅ (schema + push) |
-| Signalement | ✅ (schema) |
-| Blocage | ✅ (schema) |
-| RLS sur toutes les tables | ✅ |
-| Données de démonstration (dev) | ✅ |
-
----
-
-## Sécurité
-
-- **RLS** activée sur toutes les tables Supabase
-- **Transitions de statut** validées uniquement côté serveur (Edge Functions)
-- **Crédits** jamais modifiables par le client — PostgreSQL SECURITY DEFINER
-- **Double dépense** protégée par `idempotency_key` unique
-- **Vérification d'âge** effectuée côté client + stockée dans les métadonnées auth
-- **Localisation** : jamais de coordonnées exactes exposées (arrondi à ~1km)
-- **Service role** jamais dans le code mobile
-- **Rôles admin** uniquement modifiables via la console Supabase
-
-## ⚠️ À faire avant la production
-
-- [ ] Vérifier l'âge côté serveur via Edge Function
-- [ ] Configurer les auth providers (Apple, Google)
-- [ ] Configurer Expo Notifications avec vos credentials
-- [ ] Revue juridique RGPD
-- [ ] Configuration EAS Build pour le déploiement
-- [ ] Mettre en place les rate limiters sur les routes sensibles
-- [ ] Supprimer les données de seed (migration 004) en production
